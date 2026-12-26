@@ -1,0 +1,10 @@
+name: higgs-path
+channels:
+  - defaults
+dependencies:
+  - python=3.10
+  - pip=23.3.2
+  - setuptools=80.9.0
+  - wheel
+  - pip:
+      - -r requirements.txt

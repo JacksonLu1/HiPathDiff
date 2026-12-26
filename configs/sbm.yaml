@@ -1,0 +1,63 @@
+dataset:
+  name: sbm
+  random_subset: null
+  pin_memory: false
+  subsample: false
+  resolution: 2
+  max_size: 500
+  regime: majority
+  dataset_testing: false
+  split_seed: 1234
+  louvain_seed: 0
+fusion:
+  path: two_step
+  channels: 64
+  hidden_dim: 64
+  activation: silu
+train:
+  n_epochs: 5000
+  batch_size: 8
+  lr: 0.0002
+  clip_grad: null
+  save_model: true
+  num_workers: 0
+  ema_decay: 0
+  progress_bar: true
+  weight_decay: 1.0e-12
+  optimizer: adamw
+  amsgrad: true
+  overfit: false
+  seed: 0
+general:
+  check_val_every_n_epochs: 10
+  sample_every_val: 1000000
+  val_check_interval: null
+  samples_to_generate: 4
+  samples_to_save: 4
+  chains_to_save: 0
+  log_every_steps: 10
+  number_chain_steps: 50
+  final_model_samples_to_generate: 40
+  final_model_samples_to_save: 40
+  final_model_chains_to_save: 4
+  evaluate_all_checkpoints: false
+  run_test_after_fit: false
+sampling:
+  sampling_seed: 0
+  samples_to_generate: 40
+  h1_batch_size: 16
+  glue_batch_size: 5
+  interface:
+    h2_component_policy: upstream_lcc
+    h1_component_policy: upstream_lcc
+    h2_to_h1_condition_mode: sbm_semantic
+    h2_to_glue_condition_mode: sbm_semantic
+    force_eval: true
+    strict_assertions: true
+    glue_present_class_index: 0
+    save_intermediates: false
+evaluation:
+  component_policy: full
+  louvain_resolution: 2
+  louvain_seed: 0
+hierarchy_sha256: f6c4a7ab27f93ce1225be8c784fdad22c748bc4e75c87cafe998ab3793cdf051

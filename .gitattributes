@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.pt binary
+*.pkl binary
+*.ckpt binary
+data/** -text
+results/** -text
+saved_models/** -text

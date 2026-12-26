@@ -1,0 +1,69 @@
+{
+  "dataset": "planar",
+  "model_date": "2026-12-21",
+  "h2_glue_source_date": "2026-10-26",
+  "training_started_at": "2026-12-21T16:00:23+08:00",
+  "training_completed_observed": "2026-12-21T22:24:10+08:00",
+  "evaluation_completed_observed": "2026-12-22T04:31:09+08:00",
+  "h1_training": {
+    "h1_epochs": 500,
+    "batch_size": 4,
+    "h1_optimizer_steps": 146500,
+    "generated_graphs": 40,
+    "h2_epochs_this_run": 0,
+    "glue_epochs_this_run": 0
+  },
+  "hierarchy_sha256": "05b42aa49d076985096e1c0e3408a452a433a4173953c60b27b438d8b4971bcc",
+  "checkpoints": {
+    "h1.pt": {
+      "epoch": 289,
+      "global_step": 84970,
+      "source_sha256": "fda84f121e8a0d6e8267ba7d84fb2bd7b33b230c80f1fc2d67f61e28394c2c3b",
+      "file_sha256": "802aae6824f15f2b6aa45342dd362c8ac904bdf36c6e699f9cc15638cdf33e25",
+      "state_dict_sha256": "84d2943bc5f3734e707ae6d2d65894e040f6996befbd27a8abbf4de7222afdb5",
+      "model_tensors": 264,
+      "verified_tensors": 1280,
+      "selection": "best"
+    },
+    "h1_last.pt": {
+      "epoch": 499,
+      "global_step": 146500,
+      "source_sha256": "ae624afe1c23dce7190b46380c4213ecb945f542aec094910b3bf61f4f92ca0d",
+      "file_sha256": "a431640195819aea4ef49dffaaf6c3031deec44f1ca53f8998b171a1ec9801c3",
+      "state_dict_sha256": "36d6f7314a224af3a61ba9ad3ef82d220e18c53a83971e4f1ccd75f97518b9e8",
+      "model_tensors": 264,
+      "verified_tensors": 1280,
+      "selection": "last"
+    },
+    "h2.pt": {
+      "epoch": 469,
+      "global_step": 15040,
+      "source_sha256": "3fd76453a21ce64ba4f8308394a6c7906e02ba5c1631a24afd9fa1a5678827c6",
+      "file_sha256": "fdf76cc7f81b54f2a46e6c6221d1e104f77cc444c1fff1a04d87cce3cf6bc3b2",
+      "state_dict_sha256": "ed55f2accfc733a1a7c92222fcd3b09ecfaf3b1fd8191aabadbf035a85a60e04",
+      "model_tensors": 250,
+      "verified_tensors": 1154,
+      "selection": "best"
+    },
+    "glue.pt": {
+      "epoch": 79,
+      "global_step": 48240,
+      "source_sha256": "b4a7f98cab43f9d58a07d3b6dce5a1829f7b38d3598f91c39e1d1b7613aca633",
+      "file_sha256": "7020e452518d70f43bdcb313338716495f9158461f49334cf3b84e55f363fd52",
+      "state_dict_sha256": "668be12b9a63f253a8d54761ea43bc479e73ca08bc826499f1a374205aacb44d",
+      "model_tensors": 249,
+      "verified_tensors": 1153,
+      "selection": "best"
+    },
+    "h1_runner_up.pt": {
+      "epoch": 369,
+      "global_step": 108410,
+      "source_sha256": "df0f19e405a6ba105343e3a95f94de09f2e78645e9f99aa04107e1c5d9ddf85f",
+      "file_sha256": "409c85d8075529a793aa5b54dfdc2115a18747d5094cf0a55d3a7bfc3ff07d16",
+      "state_dict_sha256": "d68d12fc1437ddb4db6f8de575c9f1522358dbb1b56cef34b7465313771c4a06",
+      "model_tensors": 264,
+      "verified_tensors": 1280,
+      "selection": "second"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+dataset:
+  name: planar
+  resolution: 2
+  split_seed: 1234
+  louvain_seed: 0
+  max_size: 500
+  regime: majority
+  random_subset: null
+  pin_memory: false
+  subsample: false
+  dataset_testing: false
+fusion:
+  path: two_step
+  channels: 64
+  hidden_dim: 128
+  activation: gelu
+train:
+  n_epochs: 500
+  batch_size: 4
+  lr: 0.0002
+  clip_grad: null
+  save_model: true
+  num_workers: 0
+  ema_decay: 0
+  progress_bar: true
+  weight_decay: 1.0e-12
+  optimizer: adamw
+  amsgrad: true
+  overfit: false
+  seed: 0
+general:
+  check_val_every_n_epochs: 10
+  sample_every_val: 1000000000
+  val_check_interval: 1.0
+  samples_to_generate: 4
+  samples_to_save: 0
+  chains_to_save: 0
+  log_every_steps: 5
+  number_chain_steps: 50
+  final_model_samples_to_generate: 40
+  final_model_samples_to_save: 40
+  final_model_chains_to_save: 4
+  evaluate_all_checkpoints: false
+  run_test_after_fit: false
+  limit_train_batches: 1.0
+  limit_val_batches: 1.0
+sampling:
+  sampling_seed: 0
+  samples_to_generate: 40
+  h1_batch_size: 4
+  glue_batch_size: 1
+  interface:
+    h2_component_policy: upstream_lcc
+    h1_component_policy: upstream_lcc
+    h2_to_h1_condition_mode: planar_structure_only
+    h2_to_glue_condition_mode: direct
+    glue_present_class_index: 1
+    force_eval: true
+    save_intermediates: false
+    strict_assertions: true
+evaluation:
+  component_policy: largest_connected_component
+  louvain_resolution: 1
+  louvain_seed: 0
+hierarchy_sha256: 05b42aa49d076985096e1c0e3408a452a433a4173953c60b27b438d8b4971bcc

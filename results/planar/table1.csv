@@ -1,0 +1,6 @@
+Metric,Kernel,Value
+Nodes,Gaussian-TV,0.696132690314774
+Degree,Gaussian-EMD,0.07242354944730356
+Clustering,Gaussian-EMD,0.3161850476901704
+Eccentricity,Gaussian,0.0802711937544478
+Spectre,Gaussian-EMD,0.6134875508357834

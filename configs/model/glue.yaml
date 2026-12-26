@@ -1,0 +1,23 @@
+type: discrete
+transition: marginal
+model: graph_tf
+diffusion_steps: 400
+diffusion_noise_schedule: cosine
+n_layers: 4
+extra_features: all
+hidden_mlp_dims:
+  X: 64
+  E: 64
+  y: 64
+hidden_dims:
+  dx: 64
+  de: 64
+  dy: 64
+  n_head: 8
+  dim_ffX: 64
+  dim_ffE: 64
+  dim_ffy: 64
+lambda_train:
+- 5
+- 0
+family: original_glue
