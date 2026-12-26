@@ -114,15 +114,23 @@ def verify(project, files_only=False):
         sizes = [len(load_cache(project, stage, k)) for k in ("train", "val")]
         if project.name == "sbm":
             load_cache(project, stage, "test")
+        batch_size = project.cfg.train.batch_size
+        steps_per_epoch = (sizes[0] + batch_size - 1) // batch_size
         if stage == "h1":
             budget = project.manifest["h1_training"]
-            expected = (sizes[0] + project.cfg.train.batch_size - 1) // project.cfg.train.batch_size
             require(
-                expected * project.cfg.train.n_epochs == budget["h1_optimizer_steps"],
-                "Training steps differ",
+                batch_size == budget["batch_size"]
+                and project.cfg.train.n_epochs == budget["h1_epochs"]
+                and steps_per_epoch * project.cfg.train.n_epochs == budget["h1_optimizer_steps"],
+                "H1 training budget differs",
             )
         files = ["h1.pt", "h1_runner_up.pt", "h1_last.pt"] if stage == "h1" else [stage + ".pt"]
         for f in files:
+            record = project.manifest["checkpoints"][f]
+            require(
+                (record["epoch"] + 1) * steps_per_epoch == record["global_step"],
+                f"Cached training set size and checkpoint steps disagree for {f}",
+            )
             check_weight(f, stage)
         print(
             f"  {stage}: {sizes[0]} train / {sizes[1]} validation, {len(files)} strict reloads OK"

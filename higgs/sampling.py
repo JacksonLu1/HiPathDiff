@@ -642,12 +642,10 @@ def build_from_components(
     # Add these edges to the final graph
     G.add_edges_from(all_edges)
 
-    # Try and add a node category for each sampled node (-1. if none is found due to some bug, this is v rare)
-    for n in list(G.nodes()):
-        try:
-            G.nodes[n]["target"] = node_to_class[n]
-        except:
-            G.nodes[n]["target"] = -1.0
+    for n in G.nodes():
+        if n not in node_to_class and strict_assertions:
+            raise RuntimeError(f"Missing H1 category for assembled node {n}")
+        G.nodes[n]["target"] = node_to_class.get(n, -1.0)
 
     # Relabel G
     G = nx.convert_node_labels_to_integers(G)
@@ -656,6 +654,9 @@ def build_from_components(
     cg = CGs[0]
     cg = nx.relabel_nodes(cg, mapping=lambda x: int(x))
 
+    # NetworkX memoizes views on first access. Count before iterating edges
+    # so the pickle field order stays compatible with the frozen samples.
+    final_edge_count = G.number_of_edges()
     final_edges = {
         (min(int(left), int(right)), max(int(left), int(right))) for left, right in G.edges()
     }
@@ -690,7 +691,7 @@ def build_from_components(
         "pair_details": pair_details,
         "self_loop_count": nx.number_of_selfloops(G),
         "final_nodes": G.number_of_nodes(),
-        "final_edges": G.number_of_edges(),
+        "final_edges": final_edge_count,
         "final_components": nx.number_connected_components(G),
         "full_graph_nodes": G.number_of_nodes(),
         "final_lcc_nodes": cg.number_of_nodes(),

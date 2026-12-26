@@ -72,7 +72,7 @@ python -m higgs evaluate planar --samples runs/planar_draw/samples
 | [data/](data) | 原始图、整图 ID、社区划分、训练集先验和 PyG 缓存 |
 | [saved_models/](saved_models) | 每套数据的 H1 最优、次优、末轮权重及 H2、Glue 最优权重 |
 | [results/](results) | 训练 CSV、完整采样图、Table 1、Table 3、逐图统计 |
-| [tests/](tests) | 路径枚举、填充掩码、配置与指标测试 |
+| [tests/](tests) | 路径枚举、填充掩码、组图、配置与指标测试 |
 | [SHA256SUMS](SHA256SUMS) | 随附数据、权重和结果的完整性校验清单 |
 
 本项目基于 [HiGGs](https://github.com/higgs-neurips-23/HiGGs) 和 [DiGress](https://github.com/cvignac/DiGress) 的图生成实现，采用 HOG-Diff 的 RW/SPD 输入编码。使用前请阅读[来源与使用说明](NOTICE.md)及 [HOG-Diff 组件声明](THIRD_PARTY_NOTICES_HOG_RW.md)。
