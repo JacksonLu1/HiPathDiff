@@ -1,4 +1,4 @@
-"""CLI for training, sampling and evaluating HiGGs-Path."""
+"""CLI for training, sampling and evaluating HiPathDiff."""
 
 import argparse
 from pathlib import Path

@@ -1,4 +1,8 @@
-# HiGGs-Path
+# HiPathDiff
+
+**Hierarchical Path-Aware Diffusion for Graph Generation**
+
+路径感知的分层图扩散生成模型
 
 面向 SBM、Planar 和 IMDB-BINARY 的分层图生成项目。模型先用 Beta 扩散生成社区骨架，再按社区条件生成内部图，最后用离散 Glue 补全跨社区边。三个数据集共用一套代码，通过数据集名称选择路径融合方式、训练预算和权重。
 
@@ -9,15 +13,19 @@
 项目已包含原始图数据、整图划分、社区分区、处理后的训练缓存、训练权重和 280 张正式采样图。克隆后可直接验证文件或复算指标。
 
 ```bash
-git clone git@github.com:JacksonLu1/HiGGs-Path.git
-cd HiGGs-Path
+git clone https://github.com/JacksonLu1/HiPathDiff.git
+cd HiPathDiff
 conda env create -f environment.yml
-conda activate higgs-path
+conda activate hipathdiff
 python -m higgs verify all
+python -m higgs evaluate sbm --check
 python -m higgs evaluate planar --check
+python -m higgs evaluate imdb_binary --check
 ```
 
-上面的评估命令从随附的 40 张 Planar 采样图重新计算 Table 1 和 Table 3，逐项对照归档值。完整安装步骤、GPU 环境和输出说明见[复现指南](docs/reproduction.md)。
+这三条评估命令使用随附的 40 张 SBM、40 张 Planar 和 200 张 IMDB-BINARY 采样图，重新计算 Table 1 和 Table 3 并逐项对照归档值。
+
+若要独立检验预训练模型，请用 `sample` 重新生成图，再用 `evaluate --samples` 指向新样本。即使种子相同，重新采样的图和指标也可能有差异。安装步骤、GPU 环境和输出说明见[复现指南](docs/reproduction.md)。
 
 ## 选择数据集
 

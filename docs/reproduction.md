@@ -1,4 +1,4 @@
-# 复现指南
+# HiPathDiff 复现指南
 
 在项目根目录运行下列命令。三个数据集名称分别为 `sbm`、`planar` 和 `imdb_binary`。命令行帮助可通过 `python -m higgs --help` 或 `python -m higgs sample --help` 查看。
 
@@ -23,8 +23,8 @@ python -m unittest discover -s tests -v
 使用 Conda 时可直接采用 [environment.yml](../environment.yml)。需要 NVIDIA GPU 的环境可先在独立环境中安装与驱动兼容的 PyTorch 构建。以下为 CUDA 11.8 示例。
 
 ```bash
-conda create -n higgs-path-gpu python=3.10 pip=23.3.2 setuptools=80.9.0 wheel -y
-conda activate higgs-path-gpu
+conda create -n hipathdiff-gpu python=3.10 pip=23.3.2 setuptools=80.9.0 wheel -y
+conda activate hipathdiff-gpu
 python -m pip install torch==2.0.1 --index-url https://download.pytorch.org/whl/cu118
 python -m pip install -r requirements.txt
 python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
@@ -48,6 +48,8 @@ python -m higgs evaluate imdb_binary --check
 `--check` 使用随附的正式样本，核对 5 项 MMD、8 项结构统计及逐图数值。校验的绝对误差阈值为 `1e-8`。不同平台的数值库可能会影响谱分箱。每次计算写入新目录，输出 `table1.csv`、`table3.csv`、`per_graph.csv` 和 `evaluation.json`。
 
 ## 3. 从权重生成图
+
+复算归档表、从权重重新采样、从头训练是三种不同的验证。复算使用固定图文件，可以逐项检查已有数值。重新采样会从噪声开始逐步去噪，同一种子也可能产生不同的离散边。完整重训还受到训练顺序、计算环境和验证选模的影响。比较新结果时请保留采样记录、设备和软件版本。
 
 不传入权重路径时，采样器按数据集加载 `saved_models/<dataset>/{h2,h1,glue}.pt`。下面只生成一张图，并保留社区骨架、社区内部图和组图检查信息。
 

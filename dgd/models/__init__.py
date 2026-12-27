@@ -1,1 +1,1 @@
-"""HiGGs-Path."""
+"""HiPathDiff."""

@@ -1,4 +1,4 @@
-name: higgs-path
+name: hipathdiff
 channels:
   - defaults
 dependencies:
