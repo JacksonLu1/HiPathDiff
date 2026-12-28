@@ -80,6 +80,7 @@ python -m higgs evaluate planar --samples runs/planar_draw/samples
 | [data/](data) | 原始图、整图 ID、社区划分、训练集先验和 PyG 缓存 |
 | [saved_models/](saved_models) | 每套数据的 H1 最优、次优、末轮权重及 H2、Glue 最优权重 |
 | [results/](results) | 训练 CSV、完整采样图、Table 1、Table 3、逐图统计 |
+| [论文绘图](docs/sbm_figures.md) | 用已存档图复现 SBM 整图对照，以及三个数据集的社区分位数图与原版、彩色社区图 |
 | [tests/](tests) | 路径枚举、填充掩码、组图、配置与指标测试 |
 | [SHA256SUMS](SHA256SUMS) | 随附数据、权重和结果的完整性校验清单 |
 

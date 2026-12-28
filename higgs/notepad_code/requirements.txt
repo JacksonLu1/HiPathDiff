@@ -1,0 +1,7 @@
+# Optional figure-only dependencies for the project's Python 3.10 environment.
+# Also install Graphviz with the sfdp executable and headers before PyGraphviz.
+certifi>=2024.7.4
+matplotlib==3.10.8
+pandas==2.0.0
+pygraphviz==1.14
+Pillow==9.5.0
