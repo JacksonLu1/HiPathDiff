@@ -13,7 +13,7 @@ from higgs.notepad_code._sbm import (
     MODEL, POLICIES, PROB, REFERENCE, ROOT, calculate, community_samples,
     connected_parts, digest, external, inputs, node_values, partition, topology,
 )
-from higgs.notepad_code.community_figures import display_blocks
+from higgs.notepad_code.sbm_figures import check_axes, target_counts
 
 
 class FigureInputs(unittest.TestCase):
@@ -38,6 +38,8 @@ class FigureInputs(unittest.TestCase):
                     self.assertEqual(flags, [1] * 5 + [0] * (expected[0] - 5))
                     self.assertTrue(all(nx.is_connected(g) for g in blocks[name]))
                 if dataset == "sbm":
+                    for method, key, n_vertices in [(REFERENCE, "missing", 4314), (MODEL, "0", 3852)]:
+                        self.assertEqual(target_counts(blocks[method])["all_nodes"], {key: n_vertices})
                     for name, degree, upper in [(REFERENCE, 7, 4 / 9), (MODEL, 6, .5)]:
                         values = node_values(blocks[name])
                         self.assertEqual(np.median(values["Degree"]), degree)
@@ -56,16 +58,36 @@ class FigureInputs(unittest.TestCase):
         self.assertEqual(np.count_nonzero(v["Clustering"]), 0)
         self.assertEqual([len(c) for c in partition(nx.empty_graph(3))], [1, 1, 1])
 
-    def test_coloring_uses_only_copies(self):
+    def test_native_targets_are_not_imputed(self):
         source = [nx.path_graph(i) for i in range(1, 7)]
         nx.set_node_attributes(source[0], 42, "target")
-        shown = display_blocks(source)
-        self.assertEqual(len(shown), 5)
-        for i, g in enumerate(shown):
-            self.assertEqual(topology(g), topology(source[i]))
-            self.assertEqual(set(nx.get_node_attributes(g, "target").values()), {i})
-        self.assertEqual(nx.get_node_attributes(source[0], "target"), {0: 42})
-        self.assertTrue(all(not nx.get_node_attributes(c, "target") for c in source[1:]))
+        nx.set_node_attributes(source[5], 7, "target")
+        before = [topology(c) for c in source]
+        counts = target_counts(source)
+        self.assertEqual(counts["sizes"], [1, 2, 3, 4, 5])
+        self.assertEqual(counts["first_five"], {"42": 1, "missing": 14})
+        self.assertEqual(counts["all_nodes"], {"42": 1, "missing": 14, "7": 6})
+        self.assertEqual(before, [topology(c) for c in source])
+        self.assertTrue(all(not nx.get_node_attributes(c, "target") for c in source[1:5]))
+
+    def test_native_frames_and_legend(self):
+        try:
+            from matplotlib.figure import Figure
+        except ImportError:
+            self.skipTest("Optional plotting dependencies are not installed")
+        axes = Figure().subplots(ncols=3)
+        for ax, name in zip(axes, ("Degree", "Clustering", "Eccentricity")):
+            ax.set(xlabel="Original Quantiles", ylabel="Sampled Quantiles", title=name)
+            for label, color in [("HiGGs", "orange"), ("BTER", "green")]:
+                ax.plot([1, 2], [1, 3], label=label, color=color)
+                ax.scatter([1, 2], [1, 3], marker="x", color=color)
+        axes[0].set(xscale="log", yscale="log")
+        axes[1].legend(shadow=True)
+        check_axes(axes, [MODEL, "HiGen"])
+        self.assertEqual([t.get_text() for t in axes[1].get_legend().get_texts()], [MODEL, "HiGen"])
+        axes[2].spines["top"].set_visible(False)
+        with self.assertRaisesRegex(ValueError, "Incomplete frame"):
+            check_axes(axes, [MODEL, "HiGen"])
 
     def test_dropped_metric_value_is_an_error(self):
         class MissingValue:

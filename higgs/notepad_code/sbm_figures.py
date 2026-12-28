@@ -46,19 +46,38 @@ def save_png(folder, label, graphs, function):
         image.load()
 
 
+def check_axes(axes, labels):
+    """Check the notebook frame and axis conventions, then identify the real methods."""
+    check(len(axes) == 3, "Expected three community Q-Q axes")
+    for ax, metric in zip(axes, METRICS):
+        scale = "log" if metric == "Degree" else "linear"
+        check((ax.get_xscale(), ax.get_yscale()) == (scale, scale), f"Unexpected scale: {metric}")
+        check(ax.get_xlabel() == "Original Quantiles" and ax.get_ylabel() == "Sampled Quantiles",
+              f"Unexpected labels: {metric}")
+        check(ax.get_title() == metric, f"Unexpected panel: {metric}")
+        check(all(ax.spines[k].get_visible() for k in ("top", "right", "bottom", "left")),
+              f"Incomplete frame: {metric}")
+        check(len(ax.lines) == len(ax.collections) == len(labels), "Changed Q-Q series")
+        for method, line, color in zip(labels, ax.lines, ("orange", "green")):
+            check(line.get_color() == color, f"Changed upstream color: {metric}")
+            line.set_label(method)
+    legend = axes[1].get_legend()
+    check(legend is not None and len(legend.get_texts()) == len(labels), "Missing upstream legend")
+    for text, method in zip(legend.get_texts(), labels):
+        text.set_text(method)
+
+
 def qq_panels(output, author, communities, values, *, dataset="SBM", keep=False):
-    """Run the original paired Q-Q plotter and check its coordinates before relabelling."""
+    """Keep the upstream plot. Replace only the hard-coded method names and CSV headers."""
     import matplotlib.pyplot as plt
-    from matplotlib.ticker import MaxNLocator, StrMethodFormatter
 
     two = COMPARATOR in communities
     labels = [MODEL, COMPARATOR] if two else [MODEL]
     with warnings.catch_warnings():
-        # The pinned notebook uses NumPy's original spelling of method='nearest'.
         warnings.filterwarnings("ignore", message="the .*interpolation.*", category=DeprecationWarning)
         if two:
-            # The original wrapper hard-codes the original methods in file headers
-            # and the legend. Never publish those temporary outputs as new results.
+            # Unmodified cell 10 also saves a PNG and CSV headed HiGGs/BTER.
+            # Keep those temporary files separate from this project's results.
             with TemporaryDirectory() as tmp:
                 author.qq_plots_comms(
                     communities[REFERENCE], communities[MODEL], communities[COMPARATOR],
@@ -67,66 +86,49 @@ def qq_panels(output, author, communities, values, *, dataset="SBM", keep=False)
                 figure = plt.gcf()
                 axes = figure.get_axes()
         else:
-            # The upstream two-series wrapper requires a second model. For the
-            # public two-group example use its underlying one-series function.
+            # With no comparison archive, the three-group wrapper cannot run.
+            # Use its single-series helper with the same labels, colors and scales.
             figure, axes = plt.subplots(ncols=3, figsize=(12, 4))
             for key, axis in zip(METRICS, axes):
                 author.qqplot(values[REFERENCE][key], values[MODEL][key], quantiles=100,
-                              ax=axis, label=MODEL, color="tab:blue")
+                              ax=axis, label=MODEL, color="orange")
+                axis.set(xlabel="Original Quantiles", ylabel="Sampled Quantiles", title=key)
+            axes[0].set_xscale("log")
+            axes[0].set_yscale("log")
+            axes[1].legend(shadow=True)
+            figure.tight_layout()
 
-    check(len(axes) == 3, "Expected three community Q-Q axes")
+    check_axes(axes, labels)
     records = []
-    figure.set_size_inches(12.1, 4.25)
     for ax, metric in zip(axes, METRICS):
-        # Keep all zeroes, including singleton-community degrees that the
-        # log degree axis of the Facebook notebook cannot display.
-        ax.set_xscale("linear")
-        ax.set_yscale("linear")
-        if ax.get_legend() is not None:
-            ax.get_legend().remove()
-        curves, markers = list(ax.lines), list(ax.collections)
-        check(len(curves) == len(markers) == len(labels), "Unexpected upstream plot format")
         expected = {m: np.quantile(v[metric], PROB, method="nearest") for m, v in values.items()}
-        for method, line, points, color, style in zip(
-            labels, curves, markers, ["#00599A", "#B74618"], ["-", "--"]
-        ):
+        for method, line, points in zip(labels, ax.lines, ax.collections):
             xy = np.column_stack((expected[REFERENCE], expected[method]))
             check(np.array_equal(line.get_xydata(), xy), f"Q-Q line mismatch: {metric}, {method}")
             check(np.array_equal(points.get_offsets(), xy), f"Q-Q points mismatch: {metric}, {method}")
-            line.set(label=method, color=color, linewidth=1.7, alpha=1, linestyle=style)
-            points.set_color(color)
-            points.set_linewidth(.85)
         for i, p in enumerate(PROB):
             row = {"measure": metric, "probability": float(p)}
             row.update({m: a[i] for m, a in expected.items()})
             records.append(row)
 
-        # A common numerical scale within each panel makes the equality line meaningful.
-        top = max(float(max(v)) for v in expected.values())
-        top = max(1.0, top)
-        ax.plot([0, top], [0, top], ls=":", color="#555555", lw=1.3, zorder=0)
-        limits = (-.035 * top, 1.04 * top)
-        ax.set(xlim=limits, ylim=limits)
-        ax.set_aspect("equal", adjustable="box")
-        ax.set_title(metric, fontsize=15, weight="semibold")
-        ax.set_xlabel("Test quantile", fontsize=13)
-        ax.set_ylabel("Generated quantile" if ax is axes[0] else "", fontsize=13)
-        ax.tick_params(labelsize=12, direction="out", length=3)
-        for axis in [ax.xaxis, ax.yaxis]:
-            axis.set_major_locator(MaxNLocator(nbins=5, integer=metric != "Clustering"))
-            axis.set_major_formatter(StrMethodFormatter("{x:g}"))
-        for side in ["top", "right"]:
-            ax.spines[side].set_visible(False)
-
-    axes[0].legend(loc="upper left", frameon=False, fontsize=11.5, handlelength=2.0)
-    figure.subplots_adjust(left=.071, right=.988, top=.885, bottom=.172, wspace=.24)
+    # Zero degree is included in the data and CSV, but is outside the log axes.
     with plt.rc_context({"pdf.fonttype": 42}):
-        figure.savefig(output / "community_qq.pdf", bbox_inches="tight", pad_inches=.035,
+        figure.savefig(output / "community_qq.pdf",
                        metadata={"Title": f"{dataset} community quantiles", "CreationDate": None})
     write_rows(output / "community_qq.csv", records)
     if keep:
         return figure
     plt.close(figure)
+
+
+def target_counts(parts):
+    """Audit the input node attributes without assigning or inferring labels."""
+    from collections import Counter
+
+    def counts(graphs):
+        return dict(Counter(str(data.get("target", "missing")) for g in graphs for _, data in g.nodes(data=True)))
+
+    return {"all_nodes": counts(parts), "first_five": counts(parts[:5]), "sizes": [len(g) for g in parts[:5]]}
 
 
 def run(output, notebooks=None, baselines=None):
@@ -167,6 +169,10 @@ def run(output, notebooks=None, baselines=None):
         "networkx": nx.__version__, "numpy": np.__version__, "matplotlib": matplotlib.__version__,
         "pygraphviz": pygraphviz.__version__, "graphviz": (graphviz.stdout + graphviz.stderr).strip(),
         "community_statistics": stats,
+        "node_targets": {k: target_counts(v) for k, v in communities.items()},
+        "qq_source": "qq_plots_comms" if COMPARATOR in groups else "qqplot (one series)",
+        "qq_axes": "Original Quantiles vs Sampled Quantiles, full frames, log-log degree. "
+                   "Zeroes retained in the CSV, invisible on log axes.",
         "sha256": {p.relative_to(output).as_posix(): digest(p) for p in sorted(output.rglob("*")) if p.is_file()},
     }
     (output / "manifest.json").write_text(

@@ -54,9 +54,11 @@ python -m higgs.notepad_code.community_figures --baselines baselines --output ru
 
 - `whole/*.png` 使用原作 `vis_big_graph`，每组包含 40 个 SBM 图。每个面板独立布局，相同位置不代表配对样本。原绘图函数可能看不到孤立节点。
 - `communities/*.png` 和各数据集的 `original/*.png` 保留 `vis_communities` 的原始输出，Graphviz 采用 SFDP 布局。它按节点的 `target` 属性设色。缺失这个字段时可能只画边，字段取值相同则颜色相同。
-- `colored.pdf` 仅对显示副本按五个社区的局部序号着色。颜色不表示类别、跨面板匹配或预测概率。`original.pdf` 使用原绘图属性。两份 PDF 中每个数据集占一页，展示相同的社区和统计量。每页另存为 `comparison.pdf` 和 `comparison.png`。
-- `community_qq.pdf` 的横轴为测试分位数，纵轴为生成分位数。三幅子图分别比较社区内部的度、局部聚类系数和离心率。程序保留原作的 100 个等间隔分位点及最近观测值算法，核对所有线段和散点坐标后再替换图例，添加等值线，并使用线性坐标保留零值。
+- `original.pdf` 按 Planar、SBM、IMDB-BINARY 排列，每个数据集占一页，另存各页的 `comparison.pdf` 和 `comparison.png`。图中的 Original 指冻结测试集的原始图。社区面板直接嵌入上游函数导出的 PNG，保留节点属性，不使用社区编号上色。
+- `community_qq.pdf` 的横轴为原图分位数，纵轴为采样分位数。带对照时直接运行原笔记本第 10 号代码单元中的 `qq_plots_comms`（从 0 编号），只将图例中写死的名称替换为实际方法名。保留封闭的四边坐标框、原始标记、橙绿配色和度的双对数轴。三幅图都用 100 个等间隔分位点和最近观测值算法。零值参与统计并保存在 CSV 中，无法在对数轴上显示。单曲线模式调用同一笔记本的 `qqplot`，使用相同的坐标定义。
 - 每个面板展示固定顺序下前五个社区。所有保留节点以相同权重进入分位数计算。展示部分不按外观或大小筛选。图下方的统计量对应全部社区。
+
+在本次 SBM 批次中，原图和 HiGen 的节点没有 `target` 属性，HiPathDiff 的节点全部为 `0`。原代码在有多种节点标签时可画出多种颜色。本项目保留实际属性，未按社区重新赋值。`manifest.json` 记录了全部节点和图示社区的属性分布。
 
 ## 数据口径
 
